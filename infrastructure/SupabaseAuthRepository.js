@@ -35,13 +35,9 @@ export class SupabaseAuthRepository {
   }
 
   async register(payload) {
-    console.log("intento registro");
-
     const { email, password, ...profileData } = payload;
 
     const rutExiste = await this.existeRut(profileData.rut);
-
-    console.log("¿El RUT ya existe?:", rutExiste);
 
     if (rutExiste) {
       throw new Error("RUT_ALREADY_EXISTS");
@@ -67,7 +63,6 @@ export class SupabaseAuthRepository {
   }
 
   async login(payload) {
-    console.log("intento login");
 
     const { email, password } = payload;
 
@@ -99,6 +94,10 @@ export class SupabaseAuthRepository {
     const profile = await this.obtenerPerfil(session.user.id);
 
     return this.crearUsuario(session.user, profile);
+  }
+
+  onAuthStateChange(callback){
+    return supabase.auth.onAuthStateChange(callback).data.subscription;
   }
 
   async logout() {

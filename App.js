@@ -40,10 +40,6 @@ function RegistrarNotificaciones() {
       try {
         const result = await registerCurrentDeviceForPushNotifications(user.id);
 
-        if (active) {
-          console.log("Resultado registro notificaciones: ", result.status);
-        }
-
       } catch (error) {
 
         if (active) {
@@ -83,15 +79,11 @@ export default function App() {
         if (openedNotifications.has(eventId)) return;
 
         openedNotifications.add(eventId);
-        console.log(`Notificacion abierta (${source}): `, notification);
-
       }
 
       const unsubscribe = suscribirEventosNotificaciones({
         alRecibir: (notification) => {
-          if (active) {
-            console.log("Notificacion recibida: ", notification)
-          }
+
         },
         alAbrir: (notification) => {
           handleOpenedNotifications(notification, "listener");

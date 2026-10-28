@@ -108,12 +108,10 @@ export const ReaccionesProvider = ({ children }) => {
     tipoReaccion,
   ) => {
     if (!user?.id || !idRepresentante) {
-      console.log("Reacción detenida: falta usuario o representante");
       return null;
     }
 
     if (!puedeInteractuar) {
-      console.log("Reacción detenida: puedeInteractuar es false");
       return null;
     }
 
@@ -146,12 +144,10 @@ export const ReaccionesProvider = ({ children }) => {
     tipoReaccion,
   ) => {
     if (!user?.id || !idMocion) {
-      console.log("Reacción detenida: falta usuario o moción");
       return null;
     }
 
     if (!puedeInteractuar) {
-      console.log("Reacción detenida: puedeInteractuar es false");
       return null;
     }
 
@@ -190,7 +186,6 @@ export const ReaccionesProvider = ({ children }) => {
     }
 
     if (!puedeInteractuar) {
-      console.log("Reacción detenida: puedeInteractuar es false");
       return null;
     }
 

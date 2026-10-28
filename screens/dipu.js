@@ -350,7 +350,7 @@ export const Diputados = ({ navigation }) => {
 
       actualizarTotalLikesRepresentante(id, nuevoTotal);
     } catch (error) {
-      console.log("Error al reaccionar al diputado:", error);
+      console.error("Error al reaccionar al diputado:", error);
     }
   };
 

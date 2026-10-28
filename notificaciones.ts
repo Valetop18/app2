@@ -176,7 +176,7 @@ Deno.serve( async (request: Request): Promise<Response> => {
                 persistSession: false
             }
         });
-
+    
         const storedTokens = await getAllPushTokens(supabase);
 
         const validTokens = [

@@ -345,8 +345,6 @@ export const EstadisticaPartido = ({ route }) => {
     oficiosPresentados: 0,
   });
 
-  console.log("partido llegada estadistica:", route.params?.partidoId);
-
   useLayoutEffect(() => {
     // navigation.getParent()?.getParent()?.setOptions({
     //   headerTitle: "Diputadoss",
@@ -445,7 +443,6 @@ export const EstadisticaPartido = ({ route }) => {
 
   const getPartido = async () => {
     const data = await partidosRepository.getPartidoById(partidoId);
-    console.log("Partido actual: ", data);
     setPartido(data);
   };
 
@@ -863,7 +860,10 @@ export const EstadisticaPartido = ({ route }) => {
                       <Text
                         style={{
                           color: COLORS.greenM,
-                          fontSize: Math.max(11, responsiveWidthScale(14)),
+                          fontSize:
+                            String(mocionesAprobadas.fraccion).length > 4
+                              ? Math.max(11, responsiveWidthScale(11.5))
+                              : Math.max(11, responsiveWidthScale(14)),
                           fontFamily: FONTS.bold,
                         }}
                       >

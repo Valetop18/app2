@@ -31,7 +31,10 @@ import MaterialIcons from "@react-native-vector-icons/material-icons";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { FlatList } from "react-native-gesture-handler";
 import RepresentantePartido from "../components/representantePartido";
-import { useNavigation } from "@react-navigation/native";
+import {
+  useIsFocused,
+  useNavigation,
+} from "@react-navigation/native";
 import { legisladoresRepository } from "../infrastructure/legisladoresRepository";
 import { Skeleton } from "../components/Skeleton";
 import { partidosRepository } from "../infrastructure/partidosRepository";
@@ -83,6 +86,7 @@ const responsiveCamaraSize = (baseValue) => {
 
 export const CamaraDipu = () => {
   const { search, setSearch } = useContext(BuscadorContext);
+  const isFocused = useIsFocused();
 
   const {
     activo,
@@ -981,8 +985,6 @@ export const CamaraDipu = () => {
         await partidosRepository.getParticipacionHistoricaDiputadoPorPartido(
           partidoId,
         );
-      console.log("ParticipacionHistoricaDiputadoPorPartido");
-      console.log(data);
       setParticipacionHistoricaDiputadoPorPartido(data);
     } catch (error) {
       setParticipacionHistoricaDiputadoPorPartido({});
@@ -995,8 +997,6 @@ export const CamaraDipu = () => {
         await partidosRepository.getMocionesHistoricasDiputadoPorPartido(
           partidoId,
         );
-      console.log("MocionesHistoricasDiputadoPorPartido");
-      console.log(data);
       setMocionesHistoricasDiputadoPorPartido(data);
     } catch (error) {
       setMocionesHistoricasDiputadoPorPartido({});
@@ -1601,6 +1601,7 @@ export const CamaraDipu = () => {
   };
 
   useEffect(() => {
+    if (!isFocused) return;
     if (!habilitarTransicion || pausado) return;
 
     const animation = Animated.loop(
@@ -1615,7 +1616,7 @@ export const CamaraDipu = () => {
     animation.start();
 
     return () => animation.stop();
-  }, [habilitarTransicion, pausado]);
+  }, [habilitarTransicion, pausado, isFocused]);
 
   const shimmerTranslate = shimmerAnim.interpolate({
     inputRange: [-1, 1],
@@ -1623,7 +1624,7 @@ export const CamaraDipu = () => {
   });
 
   useEffect(() => {
-    if (!habilitarTransicion || pausado) {
+    if (!isFocused || !habilitarTransicion || pausado) {
       pulseAnim.setValue(0);
       return;
     }
@@ -1646,7 +1647,7 @@ export const CamaraDipu = () => {
     animation.start();
 
     return () => animation.stop();
-  }, [habilitarTransicion, pausado]);
+  }, [habilitarTransicion, pausado, isFocused]);
 
   useEffect(() => {
     const texto = search.trim();
@@ -1675,6 +1676,7 @@ export const CamaraDipu = () => {
   }, [search]);
 
   useEffect(() => {
+    if (!isFocused) return;
     if (!habilitarTransicion) return;
     if (!datosListos) return;
     if (pausado) return;
@@ -1710,9 +1712,11 @@ export const CamaraDipu = () => {
     pausado,
     proyectoActivo,
     cantidadVotacionesAnimacion,
+    isFocused,
   ]);
 
   useEffect(() => {
+    if (!isFocused) return;
     if (botonActivo !== 3) return;
     if (pausado) return;
 
@@ -1730,6 +1734,7 @@ export const CamaraDipu = () => {
     proyectoActivo,
     pausado,
     cantidadVotacionesAnimacion,
+    isFocused,
   ]);
 
   // Modo especial cuando el usuario selecciona una votación desde el buscador.

@@ -45,7 +45,8 @@
         }
       ],
       "expo-fmt-consteval-fix",
-      "expo-notifications"
+      "expo-notifications",
+      "expo-secure-store"
     ]
   }
 }

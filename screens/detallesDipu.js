@@ -898,7 +898,6 @@ export const DescripcionDiputado = ({ route, navigation }) => {
     irAlPaso,
   ]);
 
-  console.log("Diputado:", diputado);
   const borderColor = coloresPorPartido[diputado.partido] || "#000";
 
   const filtrarVotaciones = (texto) => {

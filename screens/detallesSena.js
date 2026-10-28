@@ -293,12 +293,6 @@ export const DescripcionSenador = ({ route }) => {
   useEffect(() => {
     const texto = search.trim();
 
-    console.log("BUSCADOR SENADOR:", {
-      texto,
-      idSenadorCamara,
-      ultimasVotaciones: ultimasVotaciones?.length,
-    });
-
     if (!idSenadorCamara) return;
 
     if (texto.length < 2) {
@@ -316,17 +310,12 @@ export const DescripcionSenador = ({ route }) => {
           20,
         );
 
-
-        console.log("VOTACIONES SENADO ENCONTRADAS:", votaciones);
-
         const idsVotaciones = votaciones.map((v) => v.id);
 
         const votos = await votacionesRepository.getVotosSenadorPorVotaciones(
           idSenadorCamara,
           idsVotaciones,
         );
-
-        console.log("VOTOS SENADOR ENCONTRADOS:", votos);
 
         const votosPorVotacion = votos.reduce((acc, v) => {
           acc[v.id_votacion] = v.voto;

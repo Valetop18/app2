@@ -321,8 +321,6 @@ export const EstadisticaPartidoSenado = ({ route }) => {
     oficiosPresentados: 0,
   });
 
-  console.log("partido llegada estadistica:", route.params?.partidoId);
-
   useLayoutEffect(() => {
     // navigation.getParent()?.getParent()?.setOptions({
     //   headerTitle: "Diputadoss",
@@ -424,7 +422,6 @@ export const EstadisticaPartidoSenado = ({ route }) => {
 
   const getPartido = async () => {
     const data = await partidosRepository.getPartidoById(partidoId);
-    console.log("Partido actual: ", data);
     setPartido(data);
   };
 

@@ -33,7 +33,6 @@ export const PartidoUsuario = () => {
   const cargarPartidos = async () => {
     try {
       const data = await partidosRepository.getPartidos();
-      console.log(data);
       setPartidos(data);
     } catch (error) {
       console.error(error);

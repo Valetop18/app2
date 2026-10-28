@@ -203,7 +203,7 @@ export const Senadores = ({ navigation }) => {
 
       actualizarTotalLikesRepresentante(id, nuevoTotal);
     } catch (error) {
-      console.log("Error al reaccionar al senador:", error);
+      console.error("Error al reaccionar al senador:", error);
     }
   };
 

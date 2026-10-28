@@ -11,7 +11,6 @@ import {
 import Input from "../components/input";
 import { COLORS } from "../constants/colors";
 import { FontAwesome } from "@expo/vector-icons";
-import { Ionicons } from "@react-native-vector-icons/ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 import { useAuth } from "../context/AuthContext";
@@ -28,10 +27,6 @@ import { FONTS } from "../constants/fonts";
 import { Dimensions, PixelRatio } from "react-native";
 
 const { width, height } = Dimensions.get("window");
-
-console.log("ANCHO LOGICO:", width);
-console.log("ALTO LOGICO:", height);
-console.log("PIXEL RATIO:", PixelRatio.get());
 
 const INITIAL_STATE = {
   user: "",
@@ -85,21 +80,12 @@ const Login = () => {
     navigation.navigate("Registro");
   };
 
-  const onLogInHandler = async (emailParam, passParam) => {
-    const currentEmail = typeof emailParam === "string" ? emailParam : email;
-    const currentPass = typeof passParam === "string" ? passParam : pass;
+  const onLogInHandler = async () => {
 
     try {
-      //await handleLoginFirebase(currentEmail, currentPass);
-
-      if (recuerdame) {
-        await AsyncStorage.setItem("email", currentEmail);
-        await AsyncStorage.setItem("pass", currentPass);
-      }
-
       const success = await login({
-        email: currentEmail,
-        password: currentPass,
+        email,
+        password: pass,
       });
 
       if (!success) {
@@ -207,17 +193,6 @@ const Login = () => {
             </View>
           </View>
           <View style={styles.rememberForget}>
-            <TouchableOpacity
-              style={styles.remember}
-              onPress={() => setRecuerdame(!recuerdame)}
-            >
-              <Ionicons
-                name="checkmark-circle"
-                size={responsiveWidthScale(20)}
-                color={recuerdame ? COLORS.greenM : COLORS.grey}
-              />
-              <Text style={styles.labelforget}>Recordarme</Text>
-            </TouchableOpacity>
             <View style={styles.forget}>
               <Text style={styles.forgetText}>Olvidaste la contraseña?</Text>
             </View>
@@ -378,21 +353,11 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeightScale(5),
     alignItems: "center",
   },
-  labelforget: {
-    color: COLORS.black,
-    fontSize: Math.max(11, responsiveWidthScale(14)),
-    marginLeft: responsiveWidthScale(5),
-    fontFamily: FONTS.regular,
-  },
   forgetText: {
-    color: COLORS.greenM,
+    color: COLORS.greyM,
     fontFamily: FONTS.bold,
     fontSize: Math.max(11, responsiveWidthScale(13)),
     textDecorationLine: "underline",
-  },
-  remember: {
-    flexDirection: "row",
-    alignItems: "center",
   },
   forget: {
     flex: 1,

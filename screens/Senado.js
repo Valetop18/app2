@@ -27,7 +27,10 @@ import MaterialIcons from "@react-native-vector-icons/material-icons";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { FlatList } from "react-native-gesture-handler";
 import RepresentantePartido from "../components/representantePartido";
-import { useNavigation } from "@react-navigation/native";
+import {
+  useIsFocused,
+  useNavigation,
+} from "@react-navigation/native";
 import { legisladoresRepository } from "../infrastructure/legisladoresRepository";
 import { Skeleton } from "../components/Skeleton";
 import { partidosRepository } from "../infrastructure/partidosRepository";
@@ -138,6 +141,8 @@ export const CamaraSena = () => {
     mocionesHistoricasSenadorPorPartido,
     setMocionesHistoricasSenadorPorPartido,
   ] = useState({});
+
+  const isFocused = useIsFocused();
 
   const [mocionesPorPartido, setMocionesPorPartido] = useState({});
   const { reaccionesLey, setReaccionLey } = useReacciones();
@@ -834,9 +839,6 @@ export const CamaraSena = () => {
           partidoId,
         );
 
-      console.log("MocionesHistoricasSenadorPorPartido");
-      console.log(data);
-
       setMocionesHistoricasSenadorPorPartido(data);
     } catch (error) {
       setMocionesHistoricasSenadorPorPartido({});
@@ -1339,6 +1341,7 @@ export const CamaraSena = () => {
   };
 
   useEffect(() => {
+    if (!isFocused) return;
     if (!habilitarTransicion || pausado) return;
 
     const animation = Animated.loop(
@@ -1353,7 +1356,7 @@ export const CamaraSena = () => {
     animation.start();
 
     return () => animation.stop();
-  }, [habilitarTransicion, pausado]);
+  }, [habilitarTransicion, pausado, isFocused]);
 
   const shimmerTranslate = shimmerAnim.interpolate({
     inputRange: [-1, 1],
@@ -1361,7 +1364,7 @@ export const CamaraSena = () => {
   });
 
   useEffect(() => {
-    if (!habilitarTransicion || pausado) {
+    if (!isFocused || !habilitarTransicion || pausado) {
       pulseAnim.setValue(0);
       return;
     }
@@ -1384,7 +1387,7 @@ export const CamaraSena = () => {
     animation.start();
 
     return () => animation.stop();
-  }, [habilitarTransicion, pausado]);
+  }, [habilitarTransicion, pausado, isFocused]);
 
   useEffect(() => {
     const texto = search.trim();
@@ -1414,11 +1417,17 @@ export const CamaraSena = () => {
   }, [search]);
 
   useEffect(() => {
+    if (!isFocused) return;
     if (!habilitarTransicion) return;
     if (!datosListos) return;
     if (pausado) return;
-    if (botonActivo === 3 && proyectoActivo < votacionesPorSesion.length - 1)
+
+    if (
+      botonActivo === 3 &&
+      proyectoActivo < votacionesPorSesion.length - 1
+    ) {
       return;
+    }
 
     if (botonActivo > 3) {
       setProyectoActivo(0);
@@ -1428,19 +1437,27 @@ export const CamaraSena = () => {
       return;
     }
 
-    const timeout = setTimeout(
-      () => {
-        setBotonActivo((prev) => prev + 1);
-        if (botonActivo === 3) setProyectoActivo(0); //mostrar info acumulada
-      },
+    const timeout = setTimeout(() => {
+      setBotonActivo((prev) => prev + 1);
 
-      2000,
-    );
+      if (botonActivo === 3) {
+        setProyectoActivo(0);
+      }
+    }, 2000);
 
     return () => clearTimeout(timeout);
-  }, [botonActivo, habilitarTransicion, datosListos, pausado, proyectoActivo]);
+  }, [
+    botonActivo,
+    habilitarTransicion,
+    datosListos,
+    pausado,
+    proyectoActivo,
+    votacionesPorSesion.length,
+    isFocused,
+  ]);
 
   useEffect(() => {
+    if (!isFocused) return;
     if (botonActivo !== 3) return;
     if (pausado) return;
 
@@ -1451,7 +1468,13 @@ export const CamaraSena = () => {
     }, 2000);
 
     return () => clearTimeout(timeout);
-  }, [botonActivo, proyectoActivo, pausado]);
+  }, [
+    botonActivo,
+    proyectoActivo,
+    pausado,
+    votacionesPorSesion.length,
+    isFocused,
+  ]);
 
   // Modo especial cuando el usuario selecciona una votación desde el buscador.
   // En este modo no existe animación y solo se muestra una votación.

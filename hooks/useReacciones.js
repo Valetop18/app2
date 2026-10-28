@@ -11,7 +11,6 @@ export function useReacciones(userId, reacciones, setReacciones) {
 
         const nueva = actual === tipoReaccion ? "null" : tipoReaccion;
 
-        console.log('intento reaccion')
 
         const resultado = await reaccionesRepository.setReaccion(
             userId,
@@ -20,7 +19,6 @@ export function useReacciones(userId, reacciones, setReacciones) {
             nueva
         );
 
-        console.log(resultado);
 
         setReacciones( prev => ({
         ...prev,

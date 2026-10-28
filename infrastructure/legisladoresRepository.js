@@ -1275,11 +1275,6 @@ export const legisladoresRepository = {
 
       if (error) throw error;
 
-      console.log("VOTACIONES SENADOR RPC:", {
-        idSenador,
-        data,
-      });
-
       return data;
     } catch (error) {
       console.error(

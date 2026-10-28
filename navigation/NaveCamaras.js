@@ -45,7 +45,7 @@ const NaveCamaras = () => {
 
   return (
     <Stack.Navigator
-      initialRoute="Camaras"
+      initialRouteName="CámaraDipu"
       screenListeners={{
         tabPress: (event) => {
           if (bloquearPestanasCamara) {

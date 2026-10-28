@@ -64,60 +64,35 @@ export const AuthProvider = ({ children }) => {
    */
   useEffect(() => {
     let componenteActivo = true;
+    let sesionCerrada = false;
+
+    const subscription = authRepo.onAuthStateChange( (event) => {
+      if (!componenteActivo || event !== "SIGNED_OUT") return;
+
+        sesionCerrada = true;
+        setUser(null);
+        setTipoAuth(null);
+        setLoading(false);
+        setAuthError(false);
+        eliminarPerfilGuardado().catch(console.error);
+    })
 
     async function restaurarSesion() {
       try {
-        setLoading(true);
-        setAuthError(false);
-
-        const perfilGuardado = await AsyncStorage.getItem(USER_PROFILE_KEY);
-
-        if (!perfilGuardado) {
-          if (componenteActivo) {
-            setUser(null);
-            setTipoAuth(null);
-          }
-
-          return;
-        }
-
-        // También verifica que el contenido guardado sea JSON válido.
-        JSON.parse(perfilGuardado);
-
         const usuarioActual = await authRepo.getCurrentUser();
 
-        if (!usuarioActual) {
-          await eliminarPerfilGuardado();
-
-          if (componenteActivo) {
-            setUser(null);
-            setTipoAuth(null);
-          }
-
-          return;
-        }
-
+        if (!componenteActivo || sesionCerrada) return;
         // Supabase y profiles son la fuente actualizada.
         await guardarPerfil(usuarioActual);
-
-        if (componenteActivo) {
-          setUser(usuarioActual);
-          setTipoAuth("login");
-        }
+        if (!componenteActivo || sesionCerrada) return;
+        setUser(usuarioActual);
+        setTipoAuth( usuarioActual ? "login" : null);
       } catch (error) {
         console.error("Error al restaurar la sesión:", error);
-
-        await eliminarPerfilGuardado();
-
-        if (componenteActivo) {
-          setUser(null);
-          setTipoAuth(null);
-          setAuthError(false);
-        }
+        if (componenteActivo && !sesionCerrada) setAuthError(true);
       } finally {
-        if (componenteActivo) {
-          setLoading(false);
-        }
+        if (componenteActivo) setLoading(false);
+        
       }
     }
 
@@ -125,6 +100,7 @@ export const AuthProvider = ({ children }) => {
 
     return () => {
       componenteActivo = false;
+      subscription.unsubscribe();
     };
   }, []);
 
@@ -212,23 +188,21 @@ export const AuthProvider = ({ children }) => {
       if (user?.id) {
         try {
           const pushResult = await unregisterCurrentDeviceForPushNotifications(user.id);
-          console.log("Resultado desregistro notificaciones: ", pushResult)
         } catch (error) {
           console.error("No se pudo desregistrar el dispositivo de notifiaciones: ", error)
         }
       }
 
-
       await authRepo.logout();
-    } catch (error) {
-      console.error("Error al cerrar la sesión de Supabase:", error);
-    } finally {
-      await eliminarPerfilGuardado();
-
       setUser(null);
       setTipoAuth(null);
       setAuthError(false);
-    }
+      await eliminarPerfilGuardado().catch(console.error)
+    } catch (error) {
+      console.error("Error al cerrar la sesión de Supabase:", error);
+      throw error;
+      
+    } 
   }
 
   /**
@@ -238,17 +212,10 @@ export const AuthProvider = ({ children }) => {
    * El valor siempre proviene de user.distrito.
    */
 
-  const paisNormalizado = user?.pais?.trim().toLowerCase() ?? "";
+const paisNormalizado = user?.pais?.trim().toLowerCase() ?? "";
 const esChileno = paisNormalizado === "chile";
 const puedeInteractuar = esChileno;
 
-console.log("AUTH DEBUG", {
-  user,
-  paisOriginal: user?.pais,
-  paisNormalizado,
-  esChileno,
-  puedeInteractuar,
-});
   const distrito = user?.distrito ?? "";
   const circunscripcion = user?.circunscripcion ?? "";
 

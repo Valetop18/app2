@@ -7,7 +7,8 @@ import {
   Platform,
   Pressable,
   useWindowDimensions,
-  Modal
+  Modal,
+  Alert
 } from "react-native";
 import {
   createDrawerNavigator,
@@ -80,6 +81,7 @@ function CustomDrawerContent(props) {
       await logout();
     } catch (error) {
       console.error("Error al cerrar sesión:", error);
+      Alert.alert("No se pudo cerrar sesion");
     }
   };
 

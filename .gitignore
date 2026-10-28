@@ -37,3 +37,5 @@ yarn-error.*
 *.tsbuildinfo
 
 nawi-ece53-firebase-adminsdk-fbsvc-5a61897995.json
+
+seguridad.sql
