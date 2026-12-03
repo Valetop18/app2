@@ -1,4 +1,4 @@
-import { supabase } from "../constants/supabase";
+import { supabase, limpiarSesionPersistida } from "../constants/supabase";
 
 export class SupabaseAuthRepository {
   crearUsuario(authUser, profile = {}) {
@@ -54,12 +54,23 @@ export class SupabaseAuthRepository {
     if (error) throw error;
     if (!data.user) throw new Error("Usuario no creado");
 
-    return this.crearUsuario(data.user, {
-      nombre: profileData.nombre,
-      distrito: null,
-      circunscripcion: null,
-      pais: profileData.pais,
-    });
+    if (!data.session) {
+      return { requiresEmailConfirmation: true, user: null };
+    }
+
+    if (!data.session.user || data.session.user.id !== data.user.id ) {
+      throw new Error("Sesion de registro invalida");
+    }
+
+    return {
+      requiresEmailConfirmation: false,
+      user: this.crearUsuario(data.user, {
+          nombre: profileData.nombre,
+          distrito: null,
+          circunscripcion: null,
+          pais: profileData.pais,
+      }),
+    };
   }
 
   async login(payload) {
@@ -77,6 +88,68 @@ export class SupabaseAuthRepository {
     const profile = await this.obtenerPerfil(data.user.id);
 
     return this.crearUsuario(data.user, profile);
+  }
+
+  async confirmarCorreo(email, token){
+    const {data, error} = await supabase.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: token.trim(),
+      type: "email"
+    })
+
+    if (error) throw error;
+
+    if (!data.session?.user) throw new Error("No se obtuvo una sesion valida");
+    const profile = await this.obtenerPerfil(data.session.user.id);
+    return this.crearUsuario(data.session.user, profile);
+  }
+
+  async reenviarConfirmacion(email){
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim().toLowerCase()
+    });
+    if (error) throw error;
+  }
+
+  async eliminarCuenta(password) {
+    const {data, error} = await supabase.functions.invoke("eliminar-cuenta", {
+      body: { password }
+    });
+
+    if (error) {
+      let mensaje = "No se pudo completar la eliminacion";
+      if (error.context && typeof error.context.json === "function") {
+        try {
+          const response = await error.context.json();
+
+          if (typeof response.error === "string") mensaje = response.error;
+        } catch (error) {
+          
+        }
+
+      }
+
+      throw new Error(mensaje);
+
+    }
+    if (data?.deleted !== true){
+      throw new Error("No se pudo confirmar el resultado de la eliminación")
+    }
+
+  }
+
+  async limpiarSesion() {
+
+    try {
+      await supabase.auth.signOut({ scope: "local"});
+    } catch (error) {
+      
+    } finally {
+      await limpiarSesionPersistida();
+      console.log('sesion perisistida eliminada')
+    }
+    
   }
 
   async getCurrentUser() {

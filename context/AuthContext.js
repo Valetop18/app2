@@ -14,7 +14,12 @@ const AuthContext = createContext({
 
   register: async () => false,
   login: async () => false,
+
+  confirmarCorreo: async () => false,
+  reenviarConfirmacion: async () => {},
+
   logout: async () => {},
+  eliminarCuenta: async () => {},
   actualizarUsuario: async () => {},
 
   setTipoAuth: () => {},
@@ -108,7 +113,16 @@ export const AuthProvider = ({ children }) => {
     try {
       setAuthError(false);
 
-      const usuarioRegistrado = await authRepo.register(payload);
+      const resultado = await authRepo.register(payload);
+
+      if (resultado.requiresEmailConfirmation) {
+        setUser(null);
+        setTipoAuth(null);
+        await eliminarPerfilGuardado();
+        return "EMAIL_CONFIRMATION_REQUIRED";
+      }
+
+      const usuarioRegistrado = resultado.user;
 
       await guardarPerfil(usuarioRegistrado);
 
@@ -118,6 +132,10 @@ export const AuthProvider = ({ children }) => {
       return true;
     } catch (error) {
       console.error("Error al registrar usuario:", error);
+
+      if (error.status === 429) return "AUTH_RATE_LIMIT";
+
+      if (error.code === "email_address_not_authorized") return "EMAIL_NOT_AUTHORIZED";
 
       if (error.message === "RUT_ALREADY_EXISTS") {
         return "RUT_ALREADY_EXISTS";
@@ -134,7 +152,6 @@ export const AuthProvider = ({ children }) => {
       return false;
     }
   }
-
   async function login(payload) {
     try {
       setAuthError(false);
@@ -150,10 +167,33 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
 
+      if (error.code === "email_not_confirmed"){
+        return "EMAIL_CONFIRMATION_REQUIRED";
+      }
+
       setAuthError(true);
 
       return false;
     }
+  }
+
+  async function confirmarCorreo(email, token) {
+    try {
+      const usuarioConfirmado = await authRepo.confirmarCorreo(email, token);
+      console.log('usuario confirmado exitosamente')
+      await guardarPerfil(usuarioConfirmado);
+      console.log('perfil guardado')
+      setAuthError(false);
+      setUser(usuarioConfirmado);
+      setTipoAuth("register");
+    } catch (error) {
+      console.log(error)
+    }
+
+  }
+
+  async function reenviarConfirmacion(email) {
+    await authRepo.reenviarConfirmacion(email);
   }
 
   /**
@@ -205,6 +245,33 @@ export const AuthProvider = ({ children }) => {
     } 
   }
 
+  async function eliminarCuenta(password) {
+    if (!user?.id) {
+      const error = new Error("Vuelve a iniciar sesión");
+      error.code = "AUTH_REQUIRED";
+      throw error;
+    }
+
+    await authRepo.eliminarCuenta(password);
+
+    const resultados = await Promise.allSettled([
+      authRepo.limpiarSesion(),
+
+      AsyncStorage.multiRemove([
+        USER_PROFILE_KEY,
+        "@pushRegistration",
+        `@onboarding_nawi_v1_${user.id}`
+      ])
+    ]);
+
+    setUser(null);
+    setTipoAuth(null);
+    setAuthError(false);
+
+    return { limpiezaPendiente: resultados.some((resultado) => resultado.status === "rejected" ) };
+
+  }
+
   /**
    * Compatibilidad temporal con las pantallas antiguas.
    *
@@ -237,7 +304,10 @@ const puedeInteractuar = esChileno;
 
         register,
         login,
+        confirmarCorreo,
+        reenviarConfirmacion,
         logout,
+        eliminarCuenta,
         actualizarUsuario,
 
         setTipoAuth,

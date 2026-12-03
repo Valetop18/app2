@@ -9,6 +9,7 @@ import {
   Platform,
   ScrollView,
   Modal,
+  Alert
 } from "react-native";
 import Input from "../components/input";
 import { COLORS } from "../constants/colors";
@@ -331,6 +332,18 @@ useEffect(() => {
       };
 
       const resultadoRegistro = await register(payload);
+
+      if (resultadoRegistro === "EMAIL_CONFIRMATION_REQUIRED") {
+        navigation.replace("ConfirmarCorreo", { email: payload.email} );
+      }
+
+      if (resultadoRegistro === "AUTH_RATE_LIMIT") {
+        Alert.alert("Intentalo mas tarde", "Se alcanzó el limite de solicitudes")
+      }
+
+      if (resultadoRegistro === "EMAIL_NOT_AUTHORIZED") {
+        Alert.alert("Correo no autorizado para pruebas", "Solo correos del proyecto de supabase")
+      }
 
       if (resultadoRegistro === "RUT_ALREADY_EXISTS") {
         setErrores((erroresActuales) => ({

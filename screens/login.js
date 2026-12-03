@@ -88,6 +88,12 @@ const Login = () => {
         password: pass,
       });
 
+      if(success === "EMAIL_CONFIRMATION_REQUIRED"){
+        setPass("");
+        navigation.navigate("ConfirmarCorreo", { email: email.trim().toLowerCase()})
+        return;
+      }
+
       if (!success) {
         setModalVisible(true);
         return;

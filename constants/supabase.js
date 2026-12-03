@@ -14,9 +14,23 @@ const sessionStorage = {
     removeItem: (key) => SecureStore.deleteItemAsync(key),
 }
 
+const sessionStorageKey = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
+
+export async function limpiarSesionPersistida() {
+
+    const keys = [ sessionStorageKey, `${sessionStorageKey}-code-verifier`, `${sessionStorageKey}-user` ];
+
+    await Promise.all([
+        ...keys.map((key) => SecureStore.deleteItemAsync(key) ),
+        AsyncStorage.multiRemove(keys)
+    ])
+
+}
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
         storage: sessionStorage,
+        storageKey: sessionStorageKey,
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false

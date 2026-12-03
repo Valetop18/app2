@@ -260,6 +260,38 @@ function CustomDrawerContent(props) {
           inactiveTintColor={COLORS.back}
           pressColor={COLORS.back}
         />
+        <DrawerItem
+          icon={() => (
+            <Ionicons
+              name="trash-outline"
+              size={responsiveNavSize(16)}
+              color={COLORS.back}
+              style={styles.icon}
+            />
+          )}
+          label="Eliminar mi cuenta"
+          onPress={() => {
+            props.navigation.closeDrawer();
+            props.navigation.navigate("EliminarCuenta");
+          }}
+          labelStyle={{
+            fontFamily: FONTS.bold,
+            fontSize: responsiveNavText(14),
+            margin: 0,
+          }}
+          style={{
+            marginLeft: esTelefonoBajo ? "-7%" : "-6%",
+            borderRadius: 0,
+            width: 500,
+            ...(esTelefonoBajo && {
+              height: 48,
+              marginVertical: 0,
+            }),
+          }}
+          inactiveBackgroundColor={COLORS.greenM}
+          inactiveTintColor={COLORS.back}
+          pressColor={COLORS.back}
+        />
       </DrawerContentScrollView>
     </>);
 }
